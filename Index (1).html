@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#065f46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Grocery Bill | ගෙදර බඩු බිල</title>
+<style>
+  :root{
+    --green-900:#064e3b;
+    --green-800:#065f46;
+    --green-600:#059669;
+    --lime:#a3e635;
+    --cream:#f7f3e8;
+    --card:#ffffff;
+    --ink:#17211b;
+    --muted:#6b7a70;
+    --line:#e5e0d2;
+    --danger:#dc2626;
+    --radius:24px;
+    --shadow:0 18px 45px rgba(6,78,59,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%,rgba(163,230,53,.35),transparent 34rem),
+      radial-gradient(circle at 90% 20%,rgba(5,150,105,.22),transparent 30rem),
+      #e9e4d4;
+    color:var(--ink);
+  }
+  .phone{
+    max-width:480px;
+    min-height:100dvh;
+    margin:0 auto;
+    background:linear-gradient(180deg,#fbf8ef 0%,var(--cream) 42%,#f3efe2 100%);
+    box-shadow:0 0 60px rgba(0,0,0,.18);
+    padding-bottom:104px;
+  }
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    padding:calc(18px + env(safe-area-inset-top)) 20px 22px;
+    color:#fff;
+    background:
+      radial-gradient(circle at 88% -20%,rgba(163,230,53,.75),transparent 11rem),
+      linear-gradient(135deg,var(--green-900),var(--green-800) 55%,var(--green-600));
+    border-radius:0 0 30px 30px;
+    box-shadow:0 16px 34px rgba(6,78,59,.28);
+  }
+  .eyebrow{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#d9f99d}
+  h1{margin:0;font-size:34px;line-height:1;letter-spacing:-.04em}
+  .subtitle{margin:8px 0 0;color:#d1fae5;font-size:14px}
+  .total-pill{
+    flex:0 0 auto;text-align:right;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:10px 12px;
+    backdrop-filter:blur(10px);
+  }
+  .total-pill span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9f99d}
+  .total-pill strong{display:block;margin-top:3px;font-size:19px;white-space:nowrap}
+  main{padding:18px 16px 8px}
+  .card{
+    background:var(--card);border:1px solid rgba(229,224,210,.9);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px;
+  }
+  .card-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .card-title h2{margin:0;font-size:22px;letter-spacing:-.03em}
+  .card-title span{color:var(--muted);font-size:13px;text-align:right}
+  label{display:block;margin:16px 0 8px;font-size:14px;font-weight:800}
+  label small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:600}
+  label:first-of-type{margin-top:0}
+  input,select{
+    width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:16px;
+    background:#fffdf7;color:var(--ink);padding:0 15px;font-size:16px;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--green-600);box-shadow:0 0 0 4px rgba(5,150,105,.14)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .inline{display:grid;grid-template-columns:1fr 112px;gap:10px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid #bbf7d0;background:#f0fdf4;color:var(--green-800);
+    border-radius:999px;padding:9px 13px;font-size:14px;font-weight:800;cursor:pointer;
+  }
+  .chip:active,.chip.active{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+  .preview{
+    margin-top:18px;padding:18px;border-radius:20px;text-align:center;
+    background:linear-gradient(135deg,#ecfccb,#dcfce7);
+    border:1.5px dashed #65a30d;
+  }
+  .preview small{display:block;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#3f6212}
+  .preview strong{display:block;margin:6px 0 4px;font-size:38px;line-height:1;letter-spacing:-.04em;color:var(--green-900)}
+  .preview p{margin:0;color:#3f6212;font-size:14px;font-weight:700}
+  .error{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fef2f2;color:var(--danger);font-size:14px;font-weight:700}
+  .error.show{display:block}
+  .add-btn{
+    width:100%;min-height:60px;margin-top:16px;border:0;border-radius:18px;cursor:pointer;
+    background:linear-gradient(135deg,var(--green-800),var(--green-600));color:#fff;
+    font-size:18px;font-weight:900;box-shadow:0 14px 28px rgba(5,150,105,.32);
+  }
+  .add-btn:active{transform:scale(.99)}
+  .add-btn:disabled{opacity:.45;box-shadow:none}
+  .cancel-btn{
+    display:none;width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--line);
+    border-radius:16px;background:#fff;font-size:15px;font-weight:800;cursor:pointer;
+  }
+  .cancel-btn.show{display:block}
+  .receipt{background:#fffef9}
+  .receipt-head{text-align:center;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+  .receipt-head .shop{font-size:12px;font-weight:900;letter-spacing:.18em;color:var(--green-800)}
+  .receipt-head h2{margin:6px 0 4px;font-size:26px;letter-spacing:-.03em}
+  .receipt-head p{margin:0;color:var(--muted);font-size:13px}
+  .table-head,.cart-row{display:grid;grid-template-columns:1fr 74px 92px 34px;gap:8px;align-items:center}
+  .table-head{padding:14px 0 8px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .table-head span:nth-child(2),.table-head span:nth-child(3){text-align:right}
+  .cart-row{padding:13px 0;border-top:1px dashed var(--line);cursor:pointer}
+  .item-name{font-weight:850;line-height:1.25}
+  .item-sub{margin-top:3px;color:var(--muted);font-size:12px}
+  .qty,.amount{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+  .amount{font-weight:800}
+  .delete-btn{
+    width:34px;height:34px;border:0;border-radius:11px;background:#fef2f2;color:var(--danger);
+    font-size:18px;font-weight:900;cursor:pointer;
+  }
+  .empty{padding:28px 12px;text-align:center;color:var(--muted);border-top:1px dashed var(--line)}
+  .empty strong{display:block;margin-bottom:5px;color:var(--ink);font-size:17px}
+  .grand{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    margin-top:6px;padding-top:16px;border-top:2px dashed var(--line);
+  }
+  .grand span{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .grand strong{font-size:30px;letter-spacing:-.04em;color:var(--green-900);white-space:nowrap}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  .actions button{
+    min-height:50px;border-radius:15px;border:1.5px solid var(--line);background:#fff;
+    font-size:14px;font-weight:900;cursor:pointer;
+  }
+  .actions .clear{color:var(--danger);border-color:#fecaca;background:#fff7f7}
+  .hint{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:0 18px}
+  .bottom-bar{
+    position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:30;
+    width:min(480px,100%);display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px 16px calc(13px + env(safe-area-inset-bottom));
+    background:rgba(6,78,59,.96);color:#fff;box-shadow:0 -14px 34px rgba(0,0,0,.22);
+    backdrop-filter:blur(12px);
+  }
+  .bottom-bar small{display:block;color:#bbf7d0;font-size:12px;font-weight:700}
+  .bottom-bar strong{font-size:23px;letter-spacing:-.03em;white-space:nowrap}
+  .bottom-bar button{
+    border:0;border-radius:999px;background:var(--lime);color:#1a2e05;
+    padding:13px 18px;font-size:15px;font-weight:950;cursor:pointer;white-space:nowrap;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:40;
+    background:#17211b;color:#fff;border-radius:999px;padding:12px 18px;font-weight:800;
+    opacity:0;pointer-events:none;transition:.25s ease;box-shadow:0 16px 34px rgba(0,0,0,.25);
+    max-width:calc(100% - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+  @media (max-width:380px){
+    h1{font-size:29px}
+    .total-pill strong{font-size:16px}
+    .grid-2{grid-template-columns:1fr}
+    .table-head,.cart-row{grid-template-columns:1fr 62px 82px 32px}
+    .grand strong{font-size:25px}
+  }
+  @media print{
+    body{background:#fff}
+    .phone{box-shadow:none;max-width:none;padding:0}
+    header,.add-card,.bottom-bar,.actions,.hint,.toast{display:none!important}
+    main{padding:0}
+    .card{box-shadow:none;border:0}
+    .delete-btn{display:none}
+    .table-head,.cart-row{grid-template-columns:1fr 90px 110px}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div>
+      <p class="eyebrow">🧺 GROCERY BILL</p>
+      <h1>My Bill</h1>
+      <p class="subtitle">ගෙදර බඩු බිල · Cart එකට දාන්න කලින් මිල බලන්න</p>
+    </div>
+    <div class="total-pill">
+      <span>Total</span>
+      <strong id="headerTotal">Rs. 0.00</strong>
+    </div>
+  </header>
+
+  <main>
+    <section class="card add-card" id="addSection">
+      <div class="card-title">
+        <h2>Add Item</h2>
+        <span>භාණ්ඩය දාන්න</span>
+      </div>
+
+      <label for="searchInput">Search Item <small>භාණ්ඩය හොයන්න · example: rice, biscuit, sugar</small></label>
+      <input id="searchInput" type="search" placeholder="Type item name..." autocomplete="off">
+
+      <label for="itemSelect">Item Name <small>භාණ්ඩයේ නම</small></label>
+      <select id="itemSelect"></select>
+
+      <div id="customWrap" class="hidden">
+        <label for="customName">Custom Item Name <small>අලුත් භාණ්ඩයේ නම type කරන්න</small></label>
+        <input id="customName" type="text" placeholder="Example: Kurakkan Cookies" autocomplete="off">
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="basePrice">Shelf Price (Rs.) <small>කඩේ තියෙන මිල</small></label>
+          <input id="basePrice" type="number" inputmode="decimal" min="0" step="0.01" value="987" placeholder="987">
+        </div>
+        <div>
+          <label for="baseQty">For Quantity <small>ඒ මිලට අදාළ ප්‍රමාණය</small></label>
+          <div class="inline">
+            <input id="baseQty" type="number" inputmode="decimal" min="0" step="0.01" value="1">
+            <select id="baseUnit" aria-label="Shelf price unit">
+              <option value="kg" selected>kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="ml">ml</option>
+              <option value="pc">pc / packet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips" id="baseChips" aria-label="Quick shelf quantity">
+        <button type="button" class="chip" data-qty="1" data-unit="kg">1kg</button>
+        <button type="button" class="chip" data-qty="500" data-unit="g">500g</button>
+        <button type="button" class="chip" data-qty="250" data-unit="g">250g</button>
+        <button type="button" class="chip" data-qty="100" data-unit="g">100g</button>
+        <button type="button" class="chip" data-qty="1" data-unit="L">1L</button>
+        <button type="button" class="chip" data-qty="500" data-unit="ml">500ml</button>
+        <button type="button" class="chip" data-qty="1" data-unit="pc">1 pc / packet</button>
+      </div>
+
+      <label for="takeQty">Quantity I Take <small>මම ගන්න ප්‍රමාණය</small></label>
+      <div class="inline">
+        <input id="takeQty" type="number" inputmode="decimal" min="0" step="0.01" value="250">
+        <select id="takeUnit" aria-label="Quantity I take unit">
+          <option value="g" selected>g</option>
+          <option value="kg">kg</option>
+          <option value="ml">ml</option>
+          <option value="L">L</option>
+          <option value="pc">pc / packet</option>
+        </select>
+      </div>
+
+      <div class="chips" id="takeChips" aria-label="Quick quantity I take">
+        <button type="button" class="chip" data-qty="100" data-unit="g">100g</button>
+        <button type="button" class="chip" data-qty="250" data-unit="g">250g</button>
+        <button type="button" class="chip" data-qty="500" data-unit="g">500g</button>
+        <button type="button" class="chip" data-qty="750" data-unit="g">750g</button>
+        <button type="button" class="chip" data-qty="1" data-unit="kg">1kg</button>
+        <button type="button" class="chip" data-qty="2" data-unit="kg">2kg</button>
+        <button type="button" class="chip" data-qty="5" data-unit="kg">5kg</button>
+        <button type="button" class="chip" data-qty="1" data-unit="pc">1 pc</button>
+        <button type="button" class="chip" data-qty="2" data-unit="pc">2 pc</button>
+        <button type="button" class="chip" data-qty="3" data-unit="pc">3 pc</button>
+      </div>
+
+      <div class="preview" aria-live="polite">
+        <small>Live Price · දැන් මිල</small>
+        <strong id="previewAmount">Rs. 246.75</strong>
+        <p id="previewFormula">Rs. 987.00 ÷ 1kg × 250g</p>
+      </div>
+
+      <div class="error" id="errorMsg"></div>
+
+      <button class="add-btn" id="addBtn" type="button">Add to Cart +</button>
+      <button class="cancel-btn" id="cancelEditBtn" type="button">Cancel Edit</button>
+    </section>
+
+    <section class="card receipt" id="billSection">
+      <div class="receipt-head">
+        <div class="shop">GROCERY BILL</div>
+        <h2>My Bill</h2>
+        <p><span id="billDate"></span> · <span id="itemCount">0 items</span></p>
+      </div>
+
+      <div class="table-head">
+        <span>Item</span><span>Qty</span><span>Amount</span><span></span>
+      </div>
+
+      <div id="cartList"></div>
+      <div class="empty" id="emptyState">
+        <strong>Cart එක හිස්</strong>
+        උඩින් item එකක් add කළාම bill එක මෙතන පේනවා.
+      </div>
+
+      <div class="grand">
+        <span>Total · එකතුව</span>
+        <strong id="grandTotal">Rs. 0.00</strong>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="copyBtn">Copy Bill</button>
+        <button type="button" id="printBtn">Print</button>
+        <button type="button" class="clear" id="clearBtn">Clear</button>
+      </div>
+    </section>
+
+    <p class="hint">Bill item එකක් tap කළොත් edit කරන්න පුළුවන්.<br>Cart එක මේ phone එකේ browser එකේ save වෙනවා.</p>
+  </main>
+</div>
+
+<div class="bottom-bar">
+  <div>
+    <small id="bottomCount">0 items</small>
+    <strong id="bottomTotal">Rs. 0.00</strong>
+  </div>
+  <button type="button" id="viewBillBtn">View Bill ↓</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATALOG = {
+  "Rice & Grains": ["Rice","Samba Rice","Nadu Rice","Basmati Rice","Red Rice","White Raw Rice","Wheat Flour","Rice Flour","Kurakkan Flour","Atta Flour","Oats","Noodles","Pasta","Spaghetti","Instant Noodles"],
+  "Pulses": ["Mysore Dhal","Chickpeas (Kadala)","Cowpea","Green Gram (Mung)","Black Gram (Ulundu)","Soya Meat"],
+  "Sugar & Sweet": ["White Sugar","Brown Sugar","Jaggery","Treacle","Honey"],
+  "Tea, Coffee & Milk": ["Tea Leaves","Tea Bags","Coffee","Milk Powder","Fresh Milk","Condensed Milk","Malt Drink / Milo"],
+  "Spices": ["Chilli Powder","Chilli Pieces","Turmeric Powder","Curry Powder","Roasted Curry Powder","Pepper Powder","Salt","Mustard Seeds","Cumin","Fennel","Cardamom","Cinnamon","Cloves","Goraka","Tamarind","Maldive Fish","Vinegar"],
+  "Oil & Coconut": ["Coconut Oil","Vegetable Oil","Coconut (Pol)","Coconut Milk Powder","Desiccated Coconut"],
+  "Vegetables": ["Potato","Big Onion","Red Onion","Garlic","Ginger","Tomato","Carrot","Beans","Cabbage","Leeks","Brinjal","Pumpkin","Lady's Finger","Green Chilli","Lime","Curry Leaves","Rampe"],
+  "Fruits": ["Banana","Papaya","Mango","Pineapple","Apple","Orange","Grapes"],
+  "Bakery & Snacks": ["Bread","Bun","Biscuit","Cake","Crackers"],
+  "Meat, Fish & Eggs": ["Chicken","Beef","Pork","Fish","Sprats (Halmasso)","Dried Fish","Eggs","Sausages","Meatballs","Canned Fish (Tin Fish)"],
+  "Household": ["Soap","Shampoo","Toothpaste","Washing Powder","Dishwash Liquid","Toilet Paper","Tissue"]
+};
+
+const UNITS = {
+  g:  { type: "weight", factor: 1,    small: "g"  },
+  kg: { type: "weight", factor: 1000, small: "g"  },
+  ml: { type: "volume", factor: 1,    small: "ml" },
+  L:  { type: "volume", factor: 1000, small: "ml" },
+  pc: { type: "piece",  factor: 1,    small: "pc" }
+};
+
+const $ = id => document.getElementById(id);
+const searchInput = $("searchInput"), itemSelect = $("itemSelect"), customWrap = $("customWrap"), customName = $("customName");
+const basePrice = $("basePrice"), baseQty = $("baseQty"), baseUnit = $("baseUnit");
+const takeQty = $("takeQty"), takeUnit = $("takeUnit");
+const previewAmount = $("previewAmount"), previewFormula = $("previewFormula"), errorMsg = $("errorMsg");
+const addBtn = $("addBtn"), cancelEditBtn = $("cancelEditBtn");
+const cartList = $("cartList"), emptyState = $("emptyState");
+
+let cart = loadCart();
+let editingId = null;
+let toastTimer = null;
+
+function loadCart(){
+  try { return JSON.parse(localStorage.getItem("groceryBillCartV1")) || []; }
+  catch(e){ return []; }
+}
+function saveCart(){ localStorage.setItem("groceryBillCartV1", JSON.stringify(cart)); }
+
+function money(n){
+  return "Rs. " + Number(n || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function trimNum(n){
+  return Number(Number(n).toFixed(3)).toString();
+}
+function qtyLabel(qty, unit){
+  return trimNum(qty) + (unit === "pc" ? " pc" : unit);
+}
+function friendlyQty(small, type){
+  if(type === "weight") return small >= 1000 ? trimNum(small/1000) + "kg" : trimNum(small) + "g";
+  if(type === "volume") return small >= 1000 ? trimNum(small/1000) + "L" : trimNum(small) + "ml";
+  return trimNum(small) + " pc";
+}
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function showToast(message){
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function buildOptions(){
+  const filter = searchInput.value.trim().toLowerCase();
+  const current = itemSelect.value;
+  itemSelect.innerHTML = "";
+  let firstMatch = "";
+
+  Object.entries(CATALOG).forEach(([category, items]) => {
+    const matched = items.filter(item => !filter || item.toLowerCase().includes(filter));
+    if(!matched.length) return;
+    const group = document.createElement("optgroup");
+    group.label = category;
+    matched.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item;
+      option.textContent = item;
+      group.appendChild(option);
+      if(!firstMatch) firstMatch = item;
+    });
+    itemSelect.appendChild(group);
+  });
+
+  const customGroup = document.createElement("optgroup");
+  customGroup.label = "Custom";
+  const other = document.createElement("option");
+  other.value = "__other__";
+  other.textContent = "Other (type my item)";
+  customGroup.appendChild(other);
+  itemSelect.appendChild(customGroup);
+
+  if(filter && firstMatch){
+    itemSelect.value = firstMatch;
+  } else if(filter && !firstMatch){
+    itemSelect.value = "__other__";
+    if(!customName.value.trim()){
+      customName.value = searchInput.value.trim().replace(/\b\w/g, c => c.toUpperCase());
+    }
+  } else if([...itemSelect.options].some(o => o.value === current)){
+    itemSelect.value = current;
+  } else {
+    itemSelect.value = "Rice";
+  }
+  toggleCustom();
+}
+
+function toggleCustom(){
+  customWrap.classList.toggle("hidden", itemSelect.value !== "__other__");
+}
+
+function selectedName(){
+  return itemSelect.value === "__other__" ? customName.value.trim() : itemSelect.value;
+}
+
+function calculate(){
+  const name = selectedName();
+  const price = parseFloat(basePrice.value);
+  const bQty = parseFloat(baseQty.value);
+  const tQty = parseFloat(takeQty.value);
+  const bUnit = UNITS[baseUnit.value];
+  const tUnit = UNITS[takeUnit.value];
+
+  if(bUnit.type !== tUnit.type){
+    return { ok:false, mismatch:true, message:"Unit දෙක ගැලපෙන්නේ නැහැ. Shelf price එක kg/g නම්, ගන්න ප්‍රමාණයත් kg/g වෙන්න ඕන. Packet නම් දෙකම pc/packet කරන්න." };
+  }
+  if(!name || !(price > 0) || !(bQty > 0) || !(tQty > 0)){
+    return { ok:false, message:"Item name, shelf price, quantity දෙකම හරියට දාන්න." };
+  }
+
+  const baseSmall = bQty * bUnit.factor;
+  const takeSmall = tQty * tUnit.factor;
+  const amount = price / baseSmall * takeSmall;
+
+  return {
+    ok:true, name, price, bQty, tQty, baseSmall, takeSmall,
+    type:bUnit.type, amount,
+    formula: money(price) + " ÷ " + qtyLabel(bQty, baseUnit.value) + " × " + qtyLabel(tQty, takeUnit.value)
+  };
+}
+
+function updatePreview(){
+  const result = calculate();
+  document.querySelectorAll("#baseChips .chip").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.qty == baseQty.value && chip.dataset.unit === baseUnit.value);
+  });
+  document.querySelectorAll("#takeChips .chip").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.qty == takeQty.value && chip.dataset.unit === takeUnit.value);
+  });
+
+  if(result.ok){
+    previewAmount.textContent = money(result.amount);
+    previewFormula.textContent = result.formula;
+    errorMsg.classList.remove("show");
+    addBtn.disabled = false;
+  } else if(result.mismatch){
+    previewAmount.textContent = "Rs. 0.00";
+    previewFormula.textContent = "Unit දෙක check කරන්න";
+    errorMsg.textContent = result.message;
+    errorMsg.classList.add("show");
+    addBtn.disabled = true;
+  } else {
+    previewAmount.textContent = "Rs. 0.00";
+    previewFormula.textContent = "Shelf price එකයි ගන්න ප්‍රමාණයයි දාන්න";
+    errorMsg.classList.remove("show");
+    addBtn.disabled = false;
+  }
+}
+
+function renderCart(){
+  const total = cart.reduce((sum, item) => sum + item.amount, 0);
+  const countText = cart.length + (cart.length === 1 ? " item" : " items");
+
+  $("headerTotal").textContent = money(total);
+  $("grandTotal").textContent = money(total);
+  $("bottomTotal").textContent = money(total);
+  $("itemCount").textContent = countText;
+  $("bottomCount").textContent = countText;
+  emptyState.classList.toggle("hidden", cart.length > 0);
+
+  cartList.innerHTML = cart.map(item => `
+    <div class="cart-row" data-edit="${item.id}" title="Tap to edit">
+      <div>
+        <div class="item-name">${escapeHtml(item.name)}</div>
+        <div class="item-sub">${qtyLabel(item.baseQty, item.baseUnit)} @ ${money(item.basePrice)}</div>
+      </div>
+      <div class="qty">${friendlyQty(item.takeSmall, item.type)}</div>
+      <div class="amount">${money(item.amount).replace("Rs. ","")}</div>
+      <button type="button" class="delete-btn" data-delete="${item.id}" aria-label="Delete ${escapeHtml(item.name)}">×</button>
+    </div>
+  `).join("");
+
+  cartList.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.addEventListener("click", event => {
+      event.stopPropagation();
+      cart = cart.filter(item => item.id !== btn.dataset.delete);
+      saveCart(); renderCart(); showToast("Item එක අයින් කළා");
+    });
+  });
+  cartList.querySelectorAll("[data-edit]").forEach(row => {
+    row.addEventListener("click", () => startEdit(row.dataset.edit));
+  });
+}
+
+function resetForm(){
+  editingId = null;
+  addBtn.textContent = "Add to Cart +";
+  cancelEditBtn.classList.remove("show");
+  searchInput.value = "";
+  customName.value = "";
+  basePrice.value = "";
+  takeQty.value = "";
+  buildOptions();
+  itemSelect.value = "Rice";
+  toggleCustom();
+  updatePreview();
+}
+
+function startEdit(id){
+  const item = cart.find(entry => entry.id === id);
+  if(!item) return;
+  editingId = id;
+  searchInput.value = "";
+  buildOptions();
+  const known = Object.values(CATALOG).flat().includes(item.name);
+  itemSelect.value = known ? item.name : "__other__";
+  customName.value = known ? "" : item.name;
+  toggleCustom();
+  basePrice.value = item.basePrice;
+  baseQty.value = item.baseQty;
+  baseUnit.value = item.baseUnit;
+  takeQty.value = item.takeQty;
+  takeUnit.value = item.takeUnit;
+  addBtn.textContent = "Update Item ✓";
+  cancelEditBtn.classList.add("show");
+  updatePreview();
+  $("addSection").scrollIntoView({behavior:"smooth", block:"start"});
+  showToast("Edit කරන item එක උඩට ගත්තා");
+}
+
+addBtn.addEventListener("click", () => {
+  const result = calculate();
+  if(!result.ok){
+    errorMsg.textContent = result.message;
+    errorMsg.classList.add("show");
+    showToast("Details ටික check කරන්න");
+    return;
+  }
+
+  const item = {
+    id: editingId || Date.now().toString(),
+    name: result.name,
+    basePrice: result.price,
+    baseQty: result.bQty,
+    baseUnit: baseUnit.value,
+    baseSmall: result.baseSmall,
+    takeQty: result.tQty,
+    takeUnit: takeUnit.value,
+    takeSmall: result.takeSmall,
+    type: result.type,
+    amount: result.amount
+  };
+
+  if(editingId){
+    cart = cart.map(entry => entry.id === editingId ? item : entry);
+    showToast("Item එක update කළා ✓");
+  } else {
+    const existing = cart.find(entry =>
+      entry.name.toLowerCase() === item.name.toLowerCase() &&
+      entry.basePrice === item.basePrice &&
+      entry.baseSmall === item.baseSmall &&
+      entry.type === item.type
+    );
+    if(existing){
+      existing.takeSmall += item.takeSmall;
+      existing.takeQty = existing.takeSmall;
+      existing.takeUnit = UNITS[item.baseUnit].small;
+      existing.amount = existing.basePrice / existing.baseSmall * existing.takeSmall;
+    } else {
+      cart.push(item);
+    }
+    showToast(item.name + " cart එකට දැම්මා ✓");
+  }
+
+  saveCart();
+  renderCart();
+  resetForm();
+  searchInput.focus({preventScroll:true});
+});
+
+cancelEditBtn.addEventListener("click", resetForm);
+searchInput.addEventListener("input", () => { buildOptions(); updatePreview(); });
+itemSelect.addEventListener("change", () => { toggleCustom(); updatePreview(); });
+[customName, basePrice, baseQty, baseUnit, takeQty, takeUnit].forEach(el => {
+  el.addEventListener("input", updatePreview);
+  el.addEventListener("change", updatePreview);
+});
+
+document.querySelectorAll("#baseChips .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    baseQty.value = chip.dataset.qty;
+    baseUnit.value = chip.dataset.unit;
+    updatePreview();
+  });
+});
+document.querySelectorAll("#takeChips .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    takeQty.value = chip.dataset.qty;
+    takeUnit.value = chip.dataset.unit;
+    updatePreview();
+  });
+});
+
+$("clearBtn").addEventListener("click", () => {
+  if(!cart.length) return;
+  if(confirm("Bill එකේ items ඔක්කොම අයින් කරන්නද?")){
+    cart = [];
+    saveCart(); renderCart(); resetForm();
+    showToast("Bill එක clear කළා");
+  }
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  if(!cart.length){ showToast("Copy කරන්න items නැහැ"); return; }
+  const total = cart.reduce((sum, item) => sum + item.amount, 0);
+  const lines = [
+    "🧺 GROCERY BILL",
+    new Date().toLocaleDateString("en-GB"),
+    "--------------------------",
+    ...cart.map(item => item.name + "  " + friendlyQty(item.takeSmall, item.type) + "  =  " + money(item.amount)),
+    "--------------------------",
+    "TOTAL = " + money(total)
+  ];
+  const text = lines.join("\n");
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast("Bill එක copy කළා ✓");
+  }catch(e){
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    showToast("Bill එක copy කළා ✓");
+  }
+});
+
+$("printBtn").addEventListener("click", () => window.print());
+$("viewBillBtn").addEventListener("click", () => {
+  $("billSection").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+$("billDate").textContent = new Date().toLocaleDateString("en-GB", {
+  day:"2-digit", month:"short", year:"numeric"
+});
+
+buildOptions();
+itemSelect.value = "Rice";
+toggleCustom();
+renderCart();
+updatePreview();
+</script>
+</body>
+</html>
