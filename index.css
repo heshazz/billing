@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --green-950: #07271d;
+  --green-900: #0b3d2e;
+  --green-800: #10513c;
+  --green-700: #166b4f;
+  --lime: #b7e33d;
+  --lime-soft: #eef9d2;
+  --cream: #faf2df;
+  --cream-2: #fffaf0;
+  --ink: #17352a;
+  --muted: #68796f;
+  --line: #e7ddc8;
+  --danger: #b42318;
+  --danger-bg: #fef1ef;
+  --amber-bg: #fff4d6;
+  --amber-ink: #7a5200;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.font-display { font-family: Georgia, "Times New Roman", serif; }
+.font-receipt { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+input, button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid rgba(183, 227, 61, .85); outline-offset: 2px; }
+
+.receipt-edge {
+  height: 12px;
+  background:
+    linear-gradient(45deg, transparent 33.333%, #fff 33.333%, #fff 66.667%, transparent 66.667%),
+    linear-gradient(-45deg, transparent 33.333%, #fff 33.333%, #fff 66.667%, transparent 66.667%);
+  background-size: 16px 32px;
+  background-position: 0 -16px;
+  filter: drop-shadow(0 6px 8px rgba(11, 61, 46, .08));
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.toast-in { animation: toast-in .25s ease-out; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pop-in { animation: pop-in .22s ease-out; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
